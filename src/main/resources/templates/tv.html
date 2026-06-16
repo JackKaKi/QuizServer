@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TV</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tv.css">
+</head>
+
+<body>
+
+<div class="screen container-fluid" id="joinView">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
+        <div>
+            <div class="subtitle mb-2">Kod sesji</div>
+            <div class="code" id="code">—</div>
+            <div class="subtitle mt-2" id="status">Czekamy na admina…</div>
+        </div>
+
+        <div class="text-end">
+            <div class="muted">Wejdź na:</div>
+            <div class="h2 mb-0">/uczestnik</div>
+            <div class="muted">i wpisz kod</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-4">
+        <div class="col-lg-6">
+            <div class="card card-tv">
+                <div class="card-body">
+                    <h3 class="mb-3">Dołączyli (<span id="count">0</span>)</h3>
+                    <div class="muted mb-3">Lista aktualizuje się automatycznie</div>
+                    <ul class="list-group" id="joinedList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="bannerView" class="centerStage" style="display:none;">
+    <div>
+        <div class="neonText" id="bannerText">Zaczynamy grę!</div>
+        <div class="smallHint" id="bannerHint"></div>
+
+        <div id="finalIntroBox" class="finalIntro">
+            <div class="finalIntroTitle">Do finału weszli</div>
+            <div id="finalistsRow" class="finalistsRow"></div>
+        </div>
+        <img id="finalGif" class="finalGif" src="/gifs/final.gif" alt="Final">
+
+        <div id="finalPickScoresBox" class="finalPickScores">
+            <div class="finalPickScoresTitle">Finał — wyniki graczy</div>
+            <div class="table-responsive">
+                <table class="table table-tv table-striped align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 80px;">#</th>
+                        <th>Nick</th>
+                        <th class="ptsCol">Punkty</th>
+                        <th class="lifeCol">Życia</th>
+                    </tr>
+                    </thead>
+                    <tbody id="finalPickScoresBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <img id="winnerGif"  class="winnerGif" src="/gifs/winner.gif"   alt="Winner">
+        <img id="looserGif"  class="winnerGif" src="/gifs/looser.gif"   alt="Looser">
+        <img id="looser2Gif" class="winnerGif" src="/gifs/looser_2.gif" alt="Looser 2">
+        <img id="looser3Gif" class="winnerGif" src="/gifs/looser_3.gif" alt="Looser 3">
+        <img id="buzzerGif"  class="winnerGif" src="/gifs/buzzer.gif"   alt="Buzzer">
+
+        <div class="modePill" id="modePill" style="display:none;">Tryb gry: —</div>
+    </div>
+</div>
+
+<div class="screen container-fluid" id="scoresView" style="display:none;">
+    <div class="scoresTop">
+        <div class="endedHeadline" id="endedHeadline">
+            <div class="endedHeadlineTitle">Zakończono tryb gry</div>
+        </div>
+
+        <div class="scoresTitleRow">
+            <div class="neonText" style="animation-duration: 3s;">Wyniki</div>
+            <div class="muted">Odświeżanie co 0.7s</div>
+        </div>
+    </div>
+
+    <div class="card card-tv scoresCard">
+        <div class="card-body">
+            <table class="table table-tv table-striped align-middle mb-0 tableBig">
+                <thead>
+                <tr>
+                    <th class="rankCol">#</th>
+                    <th>Nick</th>
+                    <th class="ptsCol">Punkty</th>
+                </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/tv.js"></script>
+
+</body>
+</html>

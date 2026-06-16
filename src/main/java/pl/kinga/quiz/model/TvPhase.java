@@ -1,0 +1,23 @@
+package pl.kinga.quiz.model;
+
+public enum TvPhase {
+    JOIN,
+    STARTING,
+    MODE_CHANGED,
+    READING,
+    BUZZ_OPEN,
+    ANSWERING,
+    SCORES,
+    QUICK_BALL,
+
+    CHAIN_PICK_START,
+    CHAIN_PICK_TIE,
+    CHAIN_ASKING,
+    CHAIN_WAITING_PICK,
+    CHAIN_FINAL_READY,
+
+    FINAL_PICK_TIE,
+    FINAL_ASKING,
+    FINAL_WAITING_PICK,
+    FINAL_WINNER
+}

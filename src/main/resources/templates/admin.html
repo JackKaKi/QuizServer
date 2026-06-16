@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand">QuizServer</span>
+        <div class="navbar-nav">
+            <a class="nav-link" href="/uczestnik">Uczestnik</a>
+            <a class="nav-link" href="/tv">TV</a>
+            <a class="nav-link active" href="/admin">Admin</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h1 class="mb-3">Panel admina</h1>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body d-flex align-items-center gap-2 flex-wrap">
+            <button id="createSessionBtn" class="btn btn-success">Utwórz sesję</button>
+
+            <button id="startGameBtn" class="btn btn-primary btn-lg ms-2 d-none">
+                Rozpocznij grę
+            </button>
+
+            <span class="ms-auto">
+                Kod sesji:
+                <span class="badge text-bg-dark fs-6 mono" id="sessionCode">—</span>
+            </span>
+        </div>
+        <div class="card-footer text-muted">
+            TV: <b>/tv</b> &nbsp;•&nbsp; Uczestnicy: <b>/uczestnik</b>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="modeCard">
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="fw-semibold">Tryb gry</div>
+
+                <select id="modeSelect" class="form-select" style="max-width: 360px;">
+                    <option value="NONE">—</option>
+                    <option value="QUICK_BALL">1. Szybka piłka</option>
+                    <option value="FIRST_BUZZ">2. Kto pierwszy ten lepszy</option>
+                    <option value="CHAIN">3. Łańcuszek</option>
+                    <option value="FINAL">4. Finał</option>
+                </select>
+
+                <button id="setModeBtn" class="btn btn-outline-primary">Ustaw tryb</button>
+
+                <button id="endModeBtn" class="btn btn-outline-dark ms-auto">
+                    Zakończ tryb (wyniki)
+                </button>
+            </div>
+
+            <div class="mt-2 mini">
+                Aktualny: <b id="modeLabel">—</b>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-0 d-none" id="modeChangedInfo">
+                Zmieniono tryb gry.
+            </div>
+
+            <div class="alert alert-warning mt-3 mb-0 d-none" id="pickModeHint">
+                Tryb zakończony. Wybierz kolejny tryb gry.
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="buzzCard">
+        <div class="card-body">
+            <h5 class="mb-3">Kto pierwszy ten lepszy</h5>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button id="readingBtn" class="btn btn-outline-primary">Master zadaje pytanie</button>
+                <button id="openBuzzBtn" class="btn btn-danger">Otwórz buzzery</button>
+            </div>
+
+            <div class="mt-3">
+                Status rundy:
+                <span class="badge text-bg-secondary" id="roundState">—</span>
+                <span class="ms-2 text-muted">Runda: <span id="roundId">0</span></span>
+            </div>
+
+            <div id="answeringBox" class="alert alert-info mt-3 d-none">
+                Na pytanie odpowiada: <b id="answeringNick"></b>
+            </div>
+
+            <div id="awardBox" class="card mt-3 d-none">
+                <div class="card-body">
+                    <h6 class="mb-2">Przydziel punkty</h6>
+                    <div class="d-flex gap-2 flex-wrap" id="awardButtons"></div>
+                    <small class="text-muted d-block mt-2">
+                        Po przydzieleniu punktów TV przełączy się na wyniki.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="quickCard">
+        <div class="card-body">
+            <h5 class="mb-2">Szybka piłka</h5>
+            <div class="mini mb-3">Pytasz kolejno osoby. Zostawiasz serce albo zabierasz. 0 żyć = odpada.</div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button id="quickStartBtn" class="btn btn-outline-primary">Start szybkiej piłki</button>
+                <button id="quickKeepBtn" class="btn btn-success btn-lg d-none">✅ Zostaw serce</button>
+                <button id="quickGainBtn" class="btn btn-warning btn-lg d-none">➕ Dodaj życie</button>
+                <button id="quickLoseBtn" class="btn btn-danger btn-lg d-none">❌ Zabierz serce</button>
+            </div>
+
+            <div class="mt-3">
+                Odpowiada teraz: <b id="quickNick">—</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="chainCard">
+        <div class="card-body">
+            <h3 class="mb-2">Łańcuszek</h3>
+            <div class="mini mb-3">
+                Start wg reguły (max/min). Dobra → wskazuje następną. Zła → -1 życie (jeśli nie odpadł, też wskazuje).
+                Jeśli odpadł → master wybiera następną.
+            </div>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-6">
+                    <label class="form-label mb-1">Starter: reguła</label>
+                    <select id="chainRule" class="form-select">
+                        <option value="MAX_POINTS">Z największą liczbą punktów</option>
+                        <option value="MIN_POINTS">Z najmniejszą liczbą punktów</option>
+                    </select>
+                </div>
+                <div class="col-lg-6">
+                    <button id="chainStartBtn" class="btn btn-primary w-100 btn-lg">Start łańcuszka</button>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3 d-none" id="chainTieBox">
+                Remis. Master wybiera startera.
+                <div class="mt-2 d-flex gap-2 flex-wrap" id="chainTieButtons"></div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap mt-3">
+                <button id="chainCorrectBtn" class="btn btn-success btn-lg">✅ Dobra</button>
+                <button id="chainCorrectLifeBtn" class="btn btn-warning btn-lg">➕ Dobra (+1 życie)</button>
+                <button id="chainWrongBtn" class="btn btn-danger btn-lg">❌ Zła (-1 życie)</button>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-0" id="chainInfo">
+                Tryb aktywny.
+            </div>
+
+            <div class="card mt-3 d-none" id="chainMasterPickCard">
+                <div class="card-body">
+                    <h6 class="mb-2">Wybierz następną osobę (master)</h6>
+                    <div class="d-flex gap-2 flex-wrap" id="chainMasterPickButtons"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="finalCard">
+        <div class="card-body">
+            <h3 class="mb-2">Finał</h3>
+            <div class="mini mb-3">
+                Start wg reguły (max/min). ✅ Dobra → +10 pkt, życie bez zmian. ❌ Zła → -1 życie, 0 pkt.
+                Po ocenie odpowiadający wybiera następną osobę (może też siebie). Jeśli odpadł → master wybiera.
+                Gramy aż zostanie 1 osoba. Zwycięzca = ten z największą liczbą punktów.
+            </div>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-6">
+                    <label class="form-label mb-1">Starter: reguła</label>
+                    <select id="finalRule" class="form-select">
+                        <option value="MAX_POINTS">Z największą liczbą punktów</option>
+                        <option value="MIN_POINTS">Z najmniejszą liczbą punktów</option>
+                    </select>
+                </div>
+                <div class="col-lg-6">
+                    <button id="finalStartBtn" class="btn btn-primary w-100 btn-lg">Start finału</button>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mt-3 d-none" id="finalTieBox">
+                Remis. Master wybiera startera.
+                <div class="mt-2 d-flex gap-2 flex-wrap" id="finalTieButtons"></div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap mt-3">
+                <button id="finalCorrect10Btn" class="btn btn-success btn-lg">✅ Dobra (+10 pkt)</button>
+                <button id="finalCorrect50Btn" class="btn btn-warning btn-lg">⭐ Dobra (+50 pkt)</button>
+                <button id="finalWrongBtn" class="btn btn-danger btn-lg">❌ Zła (-1 życie)</button>
+            </div>
+
+            <div class="alert alert-info mt-3 mb-0" id="finalInfo">
+                Tryb aktywny.
+            </div>
+
+            <div class="card mt-3 d-none" id="finalMasterPickCard">
+                <div class="card-body">
+                    <h6 class="mb-2">Wybierz następną osobę (master)</h6>
+                    <div class="d-flex gap-2 flex-wrap" id="finalMasterPickButtons"></div>
+                </div>
+            </div>
+
+            <div class="alert alert-success mt-3 d-none" id="finalWinnerBox">
+                Zwycięzca finału: <b id="finalWinnerNick">—</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3 d-none" id="resetCard">
+        <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="mini">Reset punktów jest manualny (nie resetujemy przy zmianie trybu).</div>
+            <button id="resetPointsBtn" class="btn btn-outline-danger btn-sm">Reset punktów</button>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Uczestnicy (<span id="count">0</span>)</h5>
+                    <ul class="list-group" id="participantsList">
+                        <li class="list-group-item text-muted">Brak aktywnej sesji</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Ranking</h5>
+                    <table class="table table-striped mb-0">
+                        <thead>
+                        <tr><th>#</th><th>Nick</th><th>Punkty</th><th>Życia</th></tr>
+                        </thead>
+                        <tbody id="rankingBody"></tbody>
+                    </table>
+                    <div class="text-muted mt-2">Odświeżanie co 0.7s</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+
+</body>
+</html>
